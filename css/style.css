@@ -36,6 +36,7 @@
 .sec-projects    { --sec: #2f8f8f; }
 .sec-funding     { --sec: #a67c3d; }
 .sec-events      { --sec: #b5495b; }
+.sec-notes       { --sec: #5c8a4e; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -192,3 +193,9 @@ a.card:hover h2, a.card:hover h3, .sec-list a:hover .li-title { text-decoration:
 .notice { padding: 48px 0; color: var(--muted); text-align: center; }
 .site-footer { border-top: 1px solid var(--line); padding: 22px 0 36px; font-size: 0.8rem; color: var(--muted); }
 .site-footer a { text-decoration: underline; }
+
+/* interactive visual on a reading-notes story */
+.demo { margin: 20px 0 4px; }
+.demo iframe { display: block; width: 100%; height: 1080px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.demo-open { display: inline-block; margin-top: 8px; font-size: 0.85rem; color: var(--accent); }
+@media (min-width: 760px) { .demo iframe { height: 640px; } }

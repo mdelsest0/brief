@@ -2,6 +2,33 @@
   "updated": "2026-12-21",
   "stories": [
     {
+      "id": "2026-12-21-gain-crossover-meets-phase-crossover",
+      "date": "2026-12-21",
+      "section": "notes",
+      "title": "Phase margin: watch the gain crossover walk toward the phase crossover",
+      "blurb": "Slide the loop gain of a three-pole amplifier and see the two crossover points close in, the closed-loop response grow a peak, and the step response start to ring.",
+      "demo": "notes/gx-px.html",
+      "summary": [
+        "A feedback loop has two frequencies worth marking. At the gain crossover (GX) the loop gain has fallen to one. At the phase crossover (PX) the loop has added 180 degrees of delay, so the feedback that was meant to subtract now adds. The loop is stable only if GX comes first.",
+        "Instability can be described two ways, and they are the same statement. Read at PX: the loop gain is still above one where the feedback has turned positive, so every trip around the loop is bigger than the last. Read at GX: the signal comes back the same size but too late. Gain margin measures the first reading, phase margin the second.",
+        "In the visual, raising the low-frequency gain lifts the whole magnitude curve. PX does not move, because the poles have not moved, but GX slides right toward it. As the phase margin shrinks, the closed-loop gain near GX grows a peak. The reason is the denominator of the closed-loop gain, one plus the loop gain: when the loop gain is close to minus one, the denominator is close to zero. For a loop gain of exactly one in size, the closed-loop gain at GX is the ideal gain divided by 2 sin(PM/2): about 11 times too large at 5 degrees, 1.3 times at 45 degrees, and no excess at 60 degrees.",
+        "In time, that peak is a pair of closed-loop poles sitting close to the imaginary axis. The step response rings at roughly the GX frequency, and the taller the peak, the more cycles it takes to die out."
+      ],
+      "why": "Phase margin is usually read off a plot as a number. Seeing the peak and the ringing appear together makes it clear why 60 degrees is the usual target and 45 degrees is the floor.",
+      "caveats": "The curves are simulated from an ideal three-pole loop with unity feedback, not from a real amplifier. Small-signal only: slewing and other large-signal behaviour are not shown.",
+      "people": "Drawn for The Brief",
+      "source": {
+        "name": "Razavi, Design of Analog CMOS Integrated Circuits, 2nd ed., Sec. 10.3",
+        "type": "Textbook"
+      },
+      "tags": [
+        "stability",
+        "phase margin",
+        "feedback",
+        "op amp"
+      ]
+    },
+    {
       "id": "2026-12-21-split-inference-intracortical-ic",
       "date": "2026-12-21",
       "section": "papers",

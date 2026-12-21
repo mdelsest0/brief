@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gain crossover and phase crossover · The Brief</title>
+<style>
+  :root { --bg: #fffdf6; --text: #17231c; --muted: #56665b; --line: rgba(23,35,28,0.16); --tile: rgba(23,35,28,0.06); --grid: #e4dcc4; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1b2a23; --text: #ece6d6; --muted: #93a598; --line: rgba(236,230,214,0.14); --tile: rgba(236,230,214,0.07); --grid: #33463b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); font: 15px/1.5 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .ctl { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .ctl label { color: var(--muted); font-size: 14px; }
+  .ctl input { flex: 1; min-width: 0; }
+  .ctl output { font-weight: 600; min-width: 52px; text-align: right; }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .tile { background: var(--tile); border-radius: 4px; padding: 8px 10px; }
+  .tile small { display: block; color: var(--muted); font-size: 12px; }
+  .tile b { font-size: 20px; font-weight: 600; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #d9742b; }
+  .tri { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid #2f8f8f; }
+  .plots { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .plots h2 { margin: 0 0 2px; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .box { position: relative; height: 190px; }
+  @media (min-width: 640px) {
+    .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .plots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="ctl">
+  <label for="k">Low-frequency loop gain</label>
+  <input type="range" id="k" min="20" max="64" step="1" value="54">
+  <output id="kout">54 dB</output>
+</div>
+<div class="tiles">
+  <div class="tile"><small>Phase margin</small><b id="mpm">–</b></div>
+  <div class="tile"><small>Gain margin</small><b id="mgm">–</b></div>
+  <div class="tile"><small>Closed-loop peak</small><b id="mpk">–</b></div>
+  <div class="tile"><small>Step overshoot</small><b id="mos">–</b></div>
+</div>
+<div class="legend">
+  <span><i class="dot"></i>GX: loop gain = 1</span>
+  <span><i class="tri"></i>PX: loop phase = −180°</span>
+  <span>Simulated loop, poles at 1, 100 and 1000 rad/s, unity feedback</span>
+</div>
+<div class="plots">
+  <div><h2>Loop gain (dB)</h2><div class="box"><canvas id="c1" role="img" aria-label="Loop gain magnitude versus frequency with both crossover points marked">Loop gain magnitude.</canvas></div></div>
+  <div><h2>Closed-loop gain (dB, relative to low frequency)</h2><div class="box"><canvas id="c3" role="img" aria-label="Closed-loop magnitude versus frequency, peaking near the gain crossover">Closed-loop magnitude.</canvas></div></div>
+  <div><h2>Loop phase (degrees)</h2><div class="box"><canvas id="c2" role="img" aria-label="Loop phase versus frequency with both crossover points marked">Loop phase.</canvas></div></div>
+  <div><h2>Closed-loop step response (final value = 1)</h2><div class="box"><canvas id="c4" role="img" aria-label="Closed-loop step response versus time">Step response.</canvas></div></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+(function () {
+  "use strict";
+  var css = getComputedStyle(document.documentElement);
+  var ink = css.getPropertyValue("--muted").trim(), grid = css.getPropertyValue("--grid").trim();
+  var blue = "#4f86c6", og = "#d9742b", teal = "#2f8f8f";
+  var a1 = 1.011, a2 = 0.01101, a3 = 1e-5; // (1+s)(1+s/100)(1+s/1000)
+  var W = [];
+  for (var i = 0; i <= 200; i++) W.push(Math.pow(10, -1 + 5 * i / 200));
+  function d0(w) { return Math.sqrt((1 + w * w) * (1 + w * w / 1e4) * (1 + w * w / 1e6)); }
+  function ph(w) { return -(Math.atan(w) + Math.atan(w / 100) + Math.atan(w / 1000)) * 180 / Math.PI; }
+  function bis(f, lo, hi) {
+    for (var n = 0; n < 60; n++) { var mid = Math.sqrt(lo * hi); if (f(mid) > 0) lo = mid; else hi = mid; }
+    return Math.sqrt(lo * hi);
+  }
+  function mk(id, log, ymin, ymax, xt) {
+    return new Chart(document.getElementById(id), {
+      type: "scatter",
+      data: { datasets: [
+        { data: [], showLine: true, borderColor: blue, borderWidth: 2, pointRadius: 0 },
+        { data: [], backgroundColor: og, borderColor: og, pointRadius: 5, pointStyle: "circle" },
+        { data: [], backgroundColor: teal, borderColor: teal, pointRadius: 6, pointStyle: "triangle" },
+        { data: [], showLine: true, borderColor: ink, borderWidth: 1.5, borderDash: [6, 4], pointRadius: 0 }
+      ] },
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: false,
+        plugins: { legend: { display: false }, tooltip: { enabled: false } },
+        scales: {
+          x: {
+            type: log ? "logarithmic" : "linear", min: log ? 0.1 : 0, max: log ? 1e4 : undefined,
+            title: { display: true, text: xt, color: ink, font: { size: 11 } },
+            ticks: { color: ink, font: { size: 11 }, maxTicksLimit: 6,
+              callback: function (v) { return log ? (Number.isInteger(Math.log10(v)) ? String(v) : "") : Number(v).toFixed(2); } },
+            grid: { color: grid }
+          },
+          y: { min: ymin, max: ymax, ticks: { color: ink, font: { size: 11 }, maxTicksLimit: 6 }, grid: { color: grid } }
+        }
+      }
+    });
+  }
+  var c1 = mk("c1", true, -60, 70, "frequency (rad/s)"), c2 = mk("c2", true, -270, 0, "frequency (rad/s)"),
+      c3 = mk("c3", true, -60, 30, "frequency (rad/s)"), c4 = mk("c4", false, 0, 2, "time (s)");
+  var wpx = bis(function (w) { return ph(w) + 180; }, 1, 1e4);
+  function cl(w, K) { return 20 * Math.log10((1 + K) / Math.hypot(1 + K - a2 * w * w, a1 * w - a3 * w * w * w)); }
+
+  function upd() {
+    var kdb = +document.getElementById("k").value, K = Math.pow(10, kdb / 20);
+    document.getElementById("kout").textContent = kdb + " dB";
+    var wgx = bis(function (w) { return K / d0(w) - 1; }, 0.1, 1e5);
+    var pm = 180 + ph(wgx), gm = -20 * Math.log10(K / d0(wpx));
+    c1.data.datasets[0].data = W.map(function (w) { return { x: w, y: 20 * Math.log10(K / d0(w)) }; });
+    c1.data.datasets[1].data = [{ x: wgx, y: 0 }];
+    c1.data.datasets[2].data = [{ x: wpx, y: -gm }];
+    c1.data.datasets[3].data = [{ x: 0.1, y: 0 }, { x: 1e4, y: 0 }];
+    c2.data.datasets[0].data = W.map(function (w) { return { x: w, y: ph(w) }; });
+    c2.data.datasets[1].data = [{ x: wgx, y: ph(wgx) }];
+    c2.data.datasets[2].data = [{ x: wpx, y: -180 }];
+    c2.data.datasets[3].data = [{ x: 0.1, y: -180 }, { x: 1e4, y: -180 }];
+    var pk = -99;
+    c3.data.datasets[0].data = W.map(function (w) { var v = cl(w, K); if (v > pk) pk = v; return { x: w, y: Math.max(v, -60) }; });
+    c3.data.datasets[1].data = [{ x: wgx, y: Math.min(30, cl(wgx, K)) }];
+    // closed-loop step by fourth-order Runge-Kutta on a3 y''' + a2 y'' + a1 y' + (1+K) y = K
+    var tmax = Math.min(8, 60 / wgx), dt = 1e-4, N = Math.round(tmax / dt), st = Math.max(1, Math.floor(N / 300));
+    var y = 0, v = 0, a = 0, mx = 0, pts = [];
+    function f(y, v, a) { return (K - (1 + K) * y - a1 * v - a2 * a) / a3; }
+    for (var n = 0; n <= N; n++) {
+      if (n % st === 0) pts.push({ x: n * dt, y: Math.max(0, Math.min(2, y * (1 + K) / K)) });
+      var k1y = v, k1v = a, k1a = f(y, v, a);
+      var k2y = v + dt / 2 * k1v, k2v = a + dt / 2 * k1a, k2a = f(y + dt / 2 * k1y, v + dt / 2 * k1v, a + dt / 2 * k1a);
+      var k3y = v + dt / 2 * k2v, k3v = a + dt / 2 * k2a, k3a = f(y + dt / 2 * k2y, v + dt / 2 * k2v, a + dt / 2 * k2a);
+      var k4y = v + dt * k3v, k4v = a + dt * k3a, k4a = f(y + dt * k3y, v + dt * k3v, a + dt * k3a);
+      y += dt / 6 * (k1y + 2 * k2y + 2 * k3y + k4y);
+      v += dt / 6 * (k1v + 2 * k2v + 2 * k3v + k4v);
+      a += dt / 6 * (k1a + 2 * k2a + 2 * k3a + k4a);
+      if (Math.abs(y) > 1e6) break;
+      var yn = y * (1 + K) / K; if (yn > mx) mx = yn;
+    }
+    c4.data.datasets[0].data = pts;
+    c4.data.datasets[3].data = [{ x: 0, y: 1 }, { x: tmax, y: 1 }];
+    c4.options.scales.x.max = tmax;
+    [c1, c2, c3, c4].forEach(function (c) { c.update("none"); });
+    var un = pm <= 0;
+    document.getElementById("mpm").textContent = pm.toFixed(0) + "°";
+    document.getElementById("mgm").textContent = gm.toFixed(1) + " dB";
+    document.getElementById("mpk").textContent = un ? "unstable" : (pk < 0.05 ? "none" : "+" + pk.toFixed(1) + " dB");
+    document.getElementById("mos").textContent = un ? "grows" : Math.max(0, (mx - 1) * 100).toFixed(0) + "%";
+  }
+  document.getElementById("k").addEventListener("input", upd);
+  upd();
+
+  // tell the story page how tall this page is, so the frame fits without scrolling
+  function tell() { if (window.parent !== window) window.parent.postMessage({ briefHeight: document.documentElement.scrollHeight }, "*"); }
+  window.addEventListener("load", tell);
+  window.addEventListener("resize", tell);
+  tell();
+})();
+</script>
+</body>
+</html>

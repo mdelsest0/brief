@@ -16,6 +16,7 @@ The reader is an electrical-engineering PhD student working on analog and mixed-
 | `projects` | Newly funded projects: NIH RePORTER, NSF Award Search, DoD CDMRP and similar. |
 | `funding` | Open funding calls suited to graduate students and early-career researchers. |
 | `events` | Upcoming conferences, workshops and calls for papers, with the deadline. |
+| `notes` | Reading notes: an interactive visual on a textbook topic. **Added only when the owner asks for a specific visual.** The scheduled update never adds, edits or removes anything here. |
 
 Where to look: IEEE (JSSC, TBioCAS, TCAS-I/II, SSC-L, ISSCC, VLSI, CICC, BioCAS), Nature Electronics, Nature Biomedical Engineering, Journal of Neural Engineering, PubMed, Google Scholar, arXiv (eess.SP, cs.AR, cs.NE), bioRxiv; NIH RePORTER, NSF Award Search, CDMRP; company newsrooms and reputable trade or general press.
 
@@ -77,6 +78,10 @@ Write everything in your own words. **Never copy an abstract or sentences from a
 - `summary`: 120 to 250 words in total.
 - `lead: true` may be set on at most one new story per run, the one that should head the front page. Remove `lead` from the previous lead.
 - Corrections: if a published story turns out to be wrong, fix it in place and add a last summary paragraph starting `Correction (YYYY-MM-DD):`.
+
+## Reading notes
+
+A note is a story in section `notes` with one extra field, `"demo": "notes/name.html"`. That file is a self-contained page (its own styles and script, light and dark) that is shown inside the story page in place of the cover picture. The page should post its height to the parent (`postMessage({briefHeight: ...})`) so the frame fits. The source is the textbook section the visual explains (`type: "Textbook"`, no `url` needed). Explain in your own words; do not copy figures or text from the book. Label simulated curves as simulated.
 
 ## Pictures
 

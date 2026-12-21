@@ -9,7 +9,8 @@
     { key: "industry", name: "Industry", about: "Companies, products, trials and regulators." },
     { key: "projects", name: "Funded projects", about: "Newly funded work from NIH RePORTER, NSF and others." },
     { key: "funding", name: "Funding calls", about: "Open opportunities for students and early-career researchers." },
-    { key: "events", name: "Conferences", about: "Upcoming meetings, workshops and calls for papers." }
+    { key: "events", name: "Conferences", about: "Upcoming meetings, workshops and calls for papers." },
+    { key: "notes", name: "Reading notes", about: "Interactive visuals made while studying a textbook topic." }
   ];
   var SEC = {};
   SECTIONS.forEach(function (s) { SEC[s.key] = s; });
@@ -30,6 +31,9 @@
     if (typeof u !== "string") return "";
     if (/^https:\/\//i.test(u)) return u;
     return /^img\/[\w.\-\/]+$/.test(u) && u.indexOf("..") === -1 ? u : "";
+  }
+  function safeDemo(u) {
+    return typeof u === "string" && /^notes\/[\w\-]+\.html$/.test(u) ? u : "";
   }
   function fmtDate(iso, withYear) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
@@ -57,7 +61,7 @@
   /* ---------- generated cover art ---------- */
   var SEC_COLOR = {
     papers: "#4f86c6", foundations: "#7a5fb5", industry: "#b0562b",
-    projects: "#2f8f8f", funding: "#a67c3d", events: "#b5495b"
+    projects: "#2f8f8f", funding: "#a67c3d", events: "#b5495b", notes: "#5c8a4e"
   };
   function hash(str) {
     var h = 2166136261;
@@ -150,6 +154,18 @@
         line += (i ? " L" : "M") + (x + 15) + " " + f1(330 - h);
       }
       return out + '<path d="' + line + '" fill="none" stroke="' + P + '" stroke-width="2.6"/><path d="M40 350 H560" stroke="' + P + '" stroke-width="1.6" opacity="0.6"/>';
+    },
+    notes: function (r) { // frequency-response curves
+      var out = '<path d="M40 200 H560 M40 60 V340" stroke="' + P + '" stroke-width="1.4" opacity="0.5"/>';
+      for (var k = 0; k < 4; k++) {
+        var y0 = 90 + k * 22 + r() * 14, c1 = 150 + r() * 120, c2 = 330 + r() * 120, d = "";
+        for (var x = 40; x <= 560; x += 10) {
+          var y = y0 + (x > c1 ? (x - c1) * 0.45 : 0) + (x > c2 ? (x - c2) * 0.45 : 0);
+          d += (x === 40 ? "M" : " L") + x + " " + f1(Math.min(y, 345));
+        }
+        out += '<path d="' + d + '" fill="none" stroke="' + P + '" stroke-width="' + (k === 1 ? 2.8 : 1.4) + '" opacity="' + (k === 1 ? 0.95 : 0.45) + '"/>';
+      }
+      return out;
     },
     events: function (r) { // calendar grid
       var out = "";
@@ -266,7 +282,14 @@
 
     var h = '<article class="story sec-' + esc(s.section) + '"><a class="back" href="index.html">← Front page</a>';
     h += '<p class="kicker"><a class="kicker-sec" href="' + sectionHref(s.section) + '">' + esc(SEC[s.section].name) + "</a></p>";
-    h += "<h1>" + esc(s.title) + '</h1><p class="standfirst">' + esc(s.blurb) + "</p>" + visual(s);
+    var demo = safeDemo(s.demo);
+    h += "<h1>" + esc(s.title) + '</h1><p class="standfirst">' + esc(s.blurb) + "</p>";
+    if (demo) {
+      h += '<div class="demo"><iframe id="demo-frame" src="' + esc(demo) + '" title="' + esc(s.title) + '"></iframe>' +
+        '<a class="demo-open" href="' + esc(demo) + '">Open the visual on its own page →</a></div>';
+    } else {
+      h += visual(s);
+    }
     h += '<dl class="facts">';
     if (s.people) h += "<div><dt>Who</dt><dd>" + esc(s.people) + "</dd></div>";
     h += "<div><dt>Source</dt><dd>" + esc(src.name || host(url)) + (src.type ? " · " + esc(src.type) : "") + "</dd></div>";
@@ -292,6 +315,14 @@
     }
     h += "</article>";
     app.innerHTML = h;
+    var frame = document.getElementById("demo-frame");
+    if (frame) {
+      // the visual reports its own height so the frame fits without scrolling
+      window.addEventListener("message", function (ev) {
+        var hgt = ev.source === frame.contentWindow && ev.data && ev.data.briefHeight;
+        if (typeof hgt === "number" && hgt > 100 && hgt < 6000) frame.style.height = Math.ceil(hgt) + "px";
+      });
+    }
   }
 
   /* ---------- boot ---------- */

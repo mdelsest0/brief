@@ -9,7 +9,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATH = os.path.join(ROOT, "data", "stories.json")
-SECTIONS = {"papers", "foundations", "industry", "projects", "funding", "events"}
+SECTIONS = {"papers", "foundations", "industry", "projects", "funding", "events", "notes"}
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 LIMITS = {"title": 110, "blurb": 240}
@@ -74,15 +74,22 @@ def main():
             errors.append(tag + ': "source" is missing')
         else:
             url = str(src.get("url", ""))
-            if not re.match(r"^https?://\S+$", url):
+            is_note = s.get("section") == "notes"  # a note may cite a textbook, which has no address
+            if not (is_note and not url) and not re.match(r"^https?://\S+$", url):
                 errors.append(tag + ': "source.url" must be a full http(s) address')
-            if url in urls:
+            if url and url in urls:
                 errors.append(tag + ": the same source.url is already used by another story")
             urls.add(url)
             if not str(src.get("name", "")).strip():
                 errors.append(tag + ': "source.name" is missing')
             if src.get("published") and not DATE.match(str(src["published"])):
                 errors.append(tag + ': "source.published" must be YYYY-MM-DD')
+        demo = s.get("demo")
+        if demo is not None:
+            if not re.match(r"^notes/[\w\-]+\.html$", str(demo)):
+                errors.append(tag + ': "demo" must be a file like notes/name.html')
+            elif not os.path.isfile(os.path.join(ROOT, *str(demo).split("/"))):
+                errors.append(tag + ": demo file %s does not exist" % demo)
         img = s.get("image")
         if img is not None:
             path = str(img.get("src", "")) if isinstance(img, dict) else ""
