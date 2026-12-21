@@ -21,7 +21,292 @@
         "type": "Journal paper",
         "url": "https://doi.org/10.1109/JSSC.2026.3758226"
       },
-      "tags": ["intracortical", "noise-shaping sar adc", "split inference", "body-coupled communication", "65 nm"]
+      "tags": [
+        "intracortical",
+        "noise-shaping sar adc",
+        "split inference",
+        "body-coupled communication",
+        "65 nm"
+      ]
+    },
+    {
+      "id": "2026-12-21-65-nm-neuroprosthetic-soc-sorts-spikes-on",
+      "date": "2026-12-21",
+      "section": "papers",
+      "title": "65 nm neuroprosthetic SoC sorts spikes on-chip and closes a sensory feedback loop",
+      "blurb": "A 64-channel recording, 4-channel stimulating chip sorts spikes at 1.6 µW per channel, rejects stimulation artifacts, and maps firing rate to stimulation in under 2 µs.",
+      "summary": [
+        "A University of Toronto team reports a 0.82 mm² chip in TSMC 65 nm GP that records from 64 channels, sorts spikes without labels, estimates firing rate over a sliding window, and uses that rate to set the interval, amplitude or pulse width of charge-balanced stimulation on 4 channels. The aim is a fast local loop from motor recording to sensory stimulation for prostheses.",
+        "The front end is an open-loop amplifier (about 5.5 µVrms input noise, 300 Hz to 7 kHz, NEF 2.4) followed by event-driven feature extraction: derivative thresholds find the steepest rising and falling slopes of each spike, and only those points reach an 11-bit SAR ADC. A digital engine assigns each spike to the nearest centroid by Manhattan distance and discards events that are far from every centroid, which is how stimulation artifacts are rejected. The sorting path draws 1.6 µW per channel.",
+        "Replayed Quiroga benchmarks gave 91.03% average three-class accuracy and 94.58% on Difficult-1, with about a 0.4% drop when artifacts were injected at 20% of the spike count. The rate-to-stimulation mapping (quadratic, or logarithmic using Mitchell's approximation) adds under 2 µs. The loop was demonstrated in anesthetized rats."
+      ],
+      "why": "It is a worked example of splitting spike sorting between analog feature extraction and cheap digital clustering in 65 nm, with artifact rejection handled inside the sorter instead of in a separate block.",
+      "caveats": "A four-page letter: the cluster count is set by hand (at most 3), accuracy comes from bench replay, the in vivo test used anesthetized rats with no behavioral benefit shown, and wireless power and data are left to a separate paper.",
+      "people": "Bowen Liu; Xilin Liu and Roman Genov, University of Toronto",
+      "source": {
+        "name": "IEEE Solid-State Circuits Letters (open copy on arXiv)",
+        "type": "Journal paper",
+        "url": "https://arxiv.org/abs/2611.03722",
+        "published": "2026-11-01"
+      },
+      "tags": [
+        "spike sorting",
+        "closed-loop",
+        "65 nm",
+        "soc",
+        "stimulation artifact"
+      ]
+    },
+    {
+      "id": "2026-12-21-heepokranios-one-risc-v-soc-with-three",
+      "date": "2026-12-21",
+      "section": "papers",
+      "title": "HEEPokranios: one RISC-V SoC with three ways to digitize neural signals",
+      "blurb": "A 65 nm design from EPFL and Imperial puts delta-sigma, VCO-based and level-crossing acquisition behind one shared digital back end, so the readout can match what the application needs.",
+      "summary": [
+        "The authors argue that a fixed, full-bandwidth acquisition chain wastes implant power whenever the application needs only band power, features or sparse events. Their chip, HEEPokranios, places three converter styles side by side: a delta-sigma path covering spike and LFP bands, a VCO-based path that turns amplitude into frequency, and a level-crossing path that emits asynchronous events. An analog band-power extractor can sit in front of the VCO or level-crossing converters.",
+        "All paths feed a shared funnel (FIFO, arbiter, DMA, SRAM) and a 32-bit CV32E20 RISC-V core built on the open-source X-HEEP platform, with wired and 433 MHz wireless links. The SoC measures 5.2 mm² with a 2.85 mm² core at 1 V; the shared funnel takes 2,282 µm² (0.08% of the core) and 0.18 µW at 1 MHz.",
+        "Three simulated configurations, driven by artifact-laden non-human primate microwire recordings, are reported: 5 channels wired at about 641 kbps and 29 µW per channel, 5 channels wireless at about 33.8 kbps and 27 µW per channel, and 2 channels processed locally at 73 µW per channel with no continuous streaming."
+      ],
+      "why": "It compares Nyquist-style, VCO-based and event-driven front ends on one platform and one dataset, which is the choice every recording-channel designer has to make.",
+      "caveats": "Not peer reviewed, and the chip was still in fabrication: every number is simulated or post-layout. Only a few fixed test channels are integrated, so the shared overhead is not amortized.",
+      "people": "Juan Sapriza; David Atienza, EPFL, with Timothy G. Constandinou, Imperial College London",
+      "source": {
+        "name": "arXiv (cs.AR)",
+        "type": "Preprint",
+        "url": "https://arxiv.org/abs/2611.41651",
+        "published": "2026-11-30"
+      },
+      "tags": [
+        "neural acquisition",
+        "risc-v",
+        "level-crossing adc",
+        "65 nm",
+        "preprint"
+      ]
+    },
+    {
+      "id": "2026-12-21-asynchronous-bci-processor-wakes-spike-decoding-only",
+      "date": "2026-12-21",
+      "section": "papers",
+      "title": "Asynchronous BCI processor wakes spike decoding only when LFP signals intent",
+      "blurb": "A digital ASIC design watches local field potentials at 0.52 µW per channel and enables 1.93 µW-per-channel spike processing only for velocity decoding. Modeled saving: 12.3% on average.",
+      "summary": [
+        "Most intracortical BCIs either run during fixed task windows or keep a single always-on detector listening for the user's intent. This paper from San Diego State University and UC San Diego proposes a two-stage alternative: an inexpensive local-field-potential pipeline runs continuously to judge whether the user wants to act, and the costlier multichannel spike pipeline is enabled only then, to decode movement velocity.",
+        "The design was taken through place and route for a 180 nm CMOS process. It occupies 0.08 mm² per channel, with estimated power of 0.52 µW per channel in LFP mode and 1.93 µW per channel in spike mode.",
+        "The headline result is modest and stated as such. Using a duty-weighted model of system power across four subject-and-policy evaluations on two recordings, the average reduction relative to running spike processing all the time is 12.3%. The authors give the condition directly: the scheme pays off only when the controller spends enough of its time in the low-power state."
+      ],
+      "why": "It puts a number on how much switching between LFP and spike processing actually saves, a useful check before adding a wake-up path to an implant's digital back end.",
+      "caveats": "Post-place-and-route estimates, not silicon, and digital processing only. The saving comes from a power model on two recordings. This is the accepted manuscript, and only its abstract page was read for this entry.",
+      "people": "Daniel Valencia; Amir Alimohammad, San Diego State University, with Patrick P. Mercier, UC San Diego",
+      "source": {
+        "name": "Journal of Neural Engineering",
+        "type": "Journal paper",
+        "url": "https://doi.org/10.1088/1741-2552/aecd25",
+        "published": "2026-12-10"
+      },
+      "tags": [
+        "bci",
+        "lfp",
+        "low-power asic",
+        "asynchronous",
+        "180 nm"
+      ]
+    },
+    {
+      "id": "2026-12-21-high-probe-accuracy-does-not-mean-neurons",
+      "date": "2026-12-21",
+      "section": "papers",
+      "title": "High probe accuracy does not mean neurons can be sorted, spike-sorting study finds",
+      "blurb": "Four self-supervised objectives score within two points of each other on a linear probe yet differ seventeen-fold in neurons actually sorted when the neuron count is unknown.",
+      "summary": [
+        "Learned spike-sorting models are usually judged by how well a linear classifier can read neuron identity from their embeddings. This preprint shows that the score says little about the real task, where the number of neurons is unknown and each neuron has to form its own dense cluster. With encoder, data and training held fixed, SimCLR, DINO, VICReg and SIGReg all reach linear-probe accuracy of about 0.95 to 0.97 on a simulated 128-channel drifting recording with 100 units, yet density-based clustering (HDBSCAN) recovers between 2.6 and 43.4 units depending on the objective.",
+        "The authors then design a representation for clusterability: neuron-centred channel tokens, position augmentation, larger local views, VICReg in place of a contrastive loss, and spike location added back at the clustering stage. It recovers 76.8 of 100 simulated units and 127.3 of 400 units on the International Brain Laboratory benchmark, more than four times the CEED baseline (29). Classical sorters on the simulation recovered 29 (Kilosort 4), 31 (MountainSort 5) and 53 (SpyKING CIRCUS 2).",
+        "About 30 seconds of unlabelled calibration on a new session matched offline sorting (57.7 units). The encoder has about 0.5 million parameters."
+      ],
+      "why": "Anyone building on-chip spike sorting has to pick features by how well they cluster with an unknown unit count, and this paper shows the usual decoding metric can mislead that choice.",
+      "caveats": "Not peer reviewed. Spike times are taken from ground truth, so detection is not tested; the real-data labels come from curated Kilosort output; and the real-time and chronic tests are simulated on GPU-class hardware, not implant hardware.",
+      "people": "Zihan Jin; Dong Song (affiliations are not shown on the pages read)",
+      "source": {
+        "name": "arXiv (cs.NE)",
+        "type": "Preprint",
+        "url": "https://arxiv.org/abs/2612.25262",
+        "published": "2026-12-14"
+      },
+      "tags": [
+        "spike sorting",
+        "self-supervised learning",
+        "evaluation",
+        "negative result",
+        "preprint"
+      ]
+    },
+    {
+      "id": "2026-12-21-raising-ota-gain-with-a-self-calibrated",
+      "date": "2026-12-21",
+      "section": "foundations",
+      "title": "Raising OTA gain with a self-calibrated negative-conductance load in 65 nm",
+      "blurb": "A circuit-level walk-through of cancelling an OTA's output conductance with a cross-coupled pair, tuned on-chip by a loop that needs no replica, plus a 6-bit CDAC comparator-offset trim.",
+      "summary": [
+        "Short-channel transistors have low output resistance, so a single-stage OTA in 65 nm gives little DC gain. One remedy is to add a cross-coupled pair at the output: it presents a negative conductance that cancels part of the OTA's own output conductance. The difficulty is setting the amount of cancellation, since the right value shifts with device mismatch.",
+        "This preprint from IIT Dharwad details a calibration loop that finds the setting automatically. The OTA is placed in unity-gain feedback, and a counter steps a 4-bit thermometer-coded current-steering DAC that biases the cross-coupled pair until the steady-state error between input and output approaches zero; no replica circuit or external tuning is used. Because that error is below a millivolt, the strong-arm comparator that senses it is first trimmed with a 6-bit capacitive DAC. Across 1,000 post-layout Monte Carlo samples the comparator offset spread falls from 4.11 mV to 132 µV, with a worst case of 625 µV.",
+        "The design runs from 1.2 V and occupies 142 µm by 47 µm. Its comparison table lists 60 dB gain against 18 dB without cancellation, at 0.45 mW versus 0.16 mW."
+      ],
+      "why": "Negative-conductance gain boosting and CDAC offset trimming are both reusable blocks, shown here at 65 nm and 1.2 V with the calibration sequence spelled out.",
+      "caveats": "Post-layout simulation only, not peer reviewed, and posted 2026-10-29, three days before this edition's window. The text's own estimate of effective gain (about 51 dB from the 625 µV residual) does not match the 60 dB in its table.",
+      "people": "Mayank Aggarwal; Naveen Kadayinti, IIT Dharwad",
+      "source": {
+        "name": "arXiv (eess.SP)",
+        "type": "Preprint",
+        "url": "https://arxiv.org/abs/2610.39699",
+        "published": "2026-10-29"
+      },
+      "tags": [
+        "ota",
+        "gain enhancement",
+        "calibration",
+        "comparator offset",
+        "65 nm"
+      ]
+    },
+    {
+      "id": "2026-12-21-fda-clears-neuralink-to-begin-first-us",
+      "date": "2026-12-21",
+      "section": "industry",
+      "title": "FDA clears Neuralink to begin first US pivotal trial of an implanted BCI",
+      "blurb": "The FDA has allowed Neuralink to start the LINK Pivotal Study in adults with severe paralysis from ALS. It is permission to run a trial, not approval to sell the implant.",
+      "summary": [
+        "Neuralink said on November 25 that the FDA had approved its LINK Pivotal Study, described as the first pivotal trial of an implanted brain-computer interface in the United States. A pivotal trial is the stage whose data support a marketing application. The study will test whether adults with severe paralysis from ALS can control digital devices with the implant, whether that improves day-to-day independence, and how safe and reliable the system is across several clinical sites.",
+        "According to Singularity Hub, the trial will enroll 20 participants, each followed for three months, and the company intends to apply for approval once the twentieth has finished. More than 30 people have received the implant during three years of early testing. The device is a coin-sized unit set into the skull, with 128 flexible threads carrying more than 3,000 electrodes, placed by a surgical robot.",
+        "The same report gives context: Blackrock Neurotech's Utah array has been implanted in nearly 60 people over more than 20 years, Precision Neuroscience has tested a temporary device in 100 patients, and Synchron's trials are paused."
+      ],
+      "why": "A pivotal trial tests fixed hardware over months in 20 people, so the long-term reliability of a wireless implant with more than 3,000 electrodes is now what gets measured, not a single demonstration.",
+      "caveats": "Based on the company's announcement and press coverage; no FDA document was located for this entry. A second outlet reported that the participant number was not disclosed, and safety and efficacy at this scale are not yet shown.",
+      "people": "Neuralink; US Food and Drug Administration",
+      "source": {
+        "name": "Singularity Hub",
+        "type": "News report",
+        "url": "https://singularityhub.com/2026/12/07/fda-approves-pivotal-clinical-trial-for-neuralinks-brain-computer-interface/",
+        "published": "2026-12-07"
+      },
+      "tags": [
+        "bci",
+        "clinical trial",
+        "fda",
+        "als",
+        "neuralink"
+      ]
+    },
+    {
+      "id": "2026-12-21-synchron-pauses-enrollment-for-its-second-generation",
+      "date": "2026-12-21",
+      "section": "industry",
+      "title": "Synchron pauses enrollment for its second-generation Stentrode over a lead problem",
+      "blurb": "Synchron voluntarily stopped enrolling patients in trials of its wireless Stentrode after the lead underperformed in early participants. The company says no safety issue was found.",
+      "summary": [
+        "Synchron, whose Stentrode electrode array is delivered through a blood vessel instead of open brain surgery, has paused enrollment in trials of its second-generation wireless system. Medical Daily, summarizing reporting by WIRED on November 12 and STAT on November 13, says the device did not perform as expected in its first participants.",
+        "The fault was traced to the lead, the cable that joins the electrode array in the vessel to the implanted electronics; a poorly performing lead lowers signal quality. The company describes the pause as voluntary, not directed by the FDA, and not related to safety. It plans to bring lead design and manufacturing in-house and to upgrade the system before enrollment resumes. No restart date has been given.",
+        "Several things are undisclosed: how many people have the second-generation device, how many were affected, whether the redesign needs fresh FDA review, and what happens for those already implanted. Two 2026 studies, one at two Toronto hospitals and one planned in Australia, each aimed for about 10 participants. The company raised a $200 million Series D in November 2025 and is now cutting jobs in New York while building a team in San Diego."
+      ],
+      "why": "The failure was in the interconnect, not the electronics: a reminder that leads and packaging often decide whether an implant delivers usable signal quality in people.",
+      "caveats": "Secondary coverage of WIRED and STAT reports, with few technical details from the company. How the lead failed, and how often, is not public.",
+      "people": "Synchron (Brooklyn, New York)",
+      "source": {
+        "name": "Medical Daily",
+        "type": "News report",
+        "url": "https://www.medicaldaily.com/synchron-pauses-wireless-brain-implant-trials-481309",
+        "published": "2026-11-17"
+      },
+      "tags": [
+        "bci",
+        "clinical trial",
+        "leads",
+        "reliability",
+        "synchron"
+      ]
+    },
+    {
+      "id": "2026-12-21-nsf-expeditions-award-backs-acorn-a-low",
+      "date": "2026-12-21",
+      "section": "projects",
+      "title": "NSF Expeditions award backs Acorn, a low-power computing stack for implanted BCIs",
+      "blurb": "A Yale-led, five-university NSF Expeditions in Computing project starting January 2027 will build BCI hardware and software that adapts to brain state within a few milliwatts.",
+      "summary": [
+        "NSF's Expeditions in Computing program has made five linked collaborative awards for Acorn, a project led from Yale (PI Abhishek Bhattacharjee, with co-investigators Rajit Manohar, Lin Zhong and Anurag Khandelwal) with partners at UNC Chapel Hill, UC Riverside, Iowa State and Princeton. The Yale award is estimated at $10,918,336 through December 2033, with $4,446,144 obligated in fiscal year 2027; the five awards together are estimated at $15.0 million. The start date is January 1, 2027.",
+        "The premise is that sensors can already capture neural activity at several gigabits per second, far more than present BCI computing can analyze in real time within an implant's energy limits. The team proposes what it calls Very Large-Scale Brain Integration: algorithms, software and hardware accelerators that use a real-time estimate of brain state to decide what to compute, with the accelerators aimed at a few milliwatts.",
+        "The planned prototype, Acorn, is to be connected to a rodent brain and assessed on whether it can support learning in real time."
+      ],
+      "why": "It shows where system-level BCI funding is heading: the back-end compute budget, which in turn sets the data rate and interface an analog front end has to meet.",
+      "caveats": "An award abstract describes plans, not results, and gives no circuit-level targets beyond the few-milliwatt goal. The $15.0 million figure is the sum of the five estimated award amounts in the NSF records.",
+      "people": "Abhishek Bhattacharjee (PI), Yale University; National Science Foundation, CISE",
+      "source": {
+        "name": "NSF Award Search, award 2538545",
+        "type": "Funded award",
+        "url": "https://www.nsf.gov/awardsearch/showAward?AWD_ID=2538545",
+        "published": "2026-12-03"
+      },
+      "tags": [
+        "bci",
+        "nsf",
+        "low-power computing",
+        "accelerators",
+        "funded project"
+      ]
+    },
+    {
+      "id": "2026-12-21-nih-r01-backs-analog-computing-asic-for",
+      "date": "2026-12-21",
+      "section": "projects",
+      "title": "NIH R01 backs analog-computing ASIC for machine learning on sub-scalp EEG implants",
+      "blurb": "A Northeastern University project funded by NINDS will pair new seizure-detection algorithms with an ultra-low-power analog ASIC for sub-scalp EEG, tested in rats.",
+      "summary": [
+        "NINDS has funded a new R01 (1R01NS154768-01) at Northeastern University, led by Aatmesh Shrivastava, under funding opportunity PAR-26-005. The project started on September 7, 2026 and runs to July 31, 2030; the fiscal-year 2026 award is $313,321.",
+        "The target is sub-scalp EEG. The plan has two halves. On the algorithm side, the team will develop a family of machine-learning methods built on a signal representation that draws on neurophysiology to reduce volume-conduction effects and to cope with large differences in EEG between subjects. On the hardware side, it will design an ASIC that computes in the analog domain, so that ADC and DAC stages can be removed and memory use reduced. The abstract claims a several-fold improvement in power and area from this choice but gives no figures.",
+        "Epilepsy is the test case. A custom device will be fabricated and tested on rats with induced seizures, and the system will also be validated against existing EEG databases."
+      ],
+      "why": "Analog classification without a conventional ADC is a live design option for implants, and this award should produce a chip and animal data to judge it by.",
+      "caveats": "A funded plan with no results yet. The power and area claims in the abstract are qualitative, and the project began in September 2026, before this edition's window.",
+      "people": "Aatmesh Shrivastava (PI), Northeastern University; NIH NINDS",
+      "source": {
+        "name": "NIH RePORTER, project 1R01NS154768-01",
+        "type": "Funded award",
+        "url": "https://reporter.nih.gov/project-details/11579161",
+        "published": "2026-09-07"
+      },
+      "tags": [
+        "analog computing",
+        "eeg",
+        "epilepsy",
+        "nih",
+        "funded project"
+      ]
+    },
+    {
+      "id": "2026-12-21-newcas-2027-call-for-papers-4-page",
+      "date": "2026-12-21",
+      "section": "events",
+      "title": "NEWCAS 2027 call for papers: 4-page submissions due February 8, 2027",
+      "blurb": "The 25th IEEE Interregional NEWCAS Conference meets in Cork, Ireland, June 20-23, 2027, with tracks for analog and mixed-signal, data converters, biomedical and neuromorphic circuits.",
+      "summary": [
+        "NEWCAS is an IEEE Circuits and Systems Society flagship conference. The 2027 edition, its 25th, will be held in Cork, Ireland on June 20-23, 2027. The call asks for complete 4-page papers in IEEE double-column format, with one extra page allowed for references.",
+        "Dates from the call: the submission site opened on December 1, 2026; regular papers, special-session papers and tutorial proposals are all due February 8, 2027; decisions are sent April 9, 2027; final papers and early registration are due April 30, 2027. The deadline for special-session proposals (December 8, 2026) has passed.",
+        "Tracks include Analog and Mixed-Signal Circuits and Sensory Systems, Data Converters, Biomedical and Wearable Systems, Neuromorphic and Neural Inspired Circuits and Systems, and Power Management, Energy Harvesting and Power Electronics. The conference theme is AI-assisted design of circuits and systems, with invited papers on that subject. The general co-chairs are Daniel O'Hare (Tyndall National Institute) and Peter Kennedy (University College Dublin)."
+      ],
+      "why": "A four-page format with a February deadline suits a first paper on a single block or a simulated design, and the biomedical and neuromorphic tracks fit neural-interface circuits.",
+      "caveats": "Dates are taken from the PDF call as posted and may be extended; check ieee-newcas.org before relying on them.",
+      "people": "IEEE Circuits and Systems Society; general co-chairs Daniel O'Hare and Peter Kennedy",
+      "source": {
+        "name": "IEEE NEWCAS 2027 call for papers",
+        "type": "Call for papers",
+        "url": "https://ieee-cas.org/files/ieeecass/2026-06/newcas27-cfp_web-03.pdf"
+      },
+      "tags": [
+        "conference",
+        "call for papers",
+        "analog circuits",
+        "biomedical circuits",
+        "neuromorphic"
+      ]
     }
   ]
 }
