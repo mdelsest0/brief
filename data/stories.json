@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-21",
+  "stories": [
+    {
+      "id": "2026-12-21-split-inference-intracortical-ic",
+      "date": "2026-12-21",
+      "section": "papers",
+      "lead": true,
+      "title": "Brain implant chip runs the first network layer itself and sends the rest to a wearable",
+      "blurb": "A 65 nm intracortical interface IC splits neural-network inference between a millimetre-scale, battery-free implant and a wearable FPGA, so only sparse intermediate results cross the skin.",
+      "summary": [
+        "The chip records from cortex, digitizes with a second-order noise-shaping SAR ADC, extracts features with exponential moving averages, sorts spikes with boosted decision stumps, and computes the first layer of a spiking or deep neural network. The remaining layers run on a wearable FPGA. What leaves the implant is the sparse output of that first layer, sent by event-driven body-coupled communication, and the implant is powered through a magnetoelectric film.",
+        "Reported front-end figures are 10.3 nV/rtHz input-referred noise density, 97 dB SNDR and 15.8 effective bits over an 8 kHz bandwidth, for a 181 dB Schreier figure of merit. The multiplier-free digital backend takes 53 nW per input, and sending the intermediate activations costs 1.23 nW per input. The whole IC draws 6.07 uW per input during inference.",
+        "On decoding, the split spiking network reaches 90.4 % accuracy on a three-class motor task, and the split deep network reaches 65.0 % top-one accuracy on an eight-class inner-speech task. Training is done offline, outside the implant."
+      ],
+      "why": "It is a worked example of deciding which computation belongs on the implant and which off it, with power numbers attached to each block, including the cost of the link.",
+      "caveats": "Accuracy figures come from recorded datasets and the authors' own partition of the networks. The model is trained off-chip, so the implant cannot adapt by itself.",
+      "people": "Mustafa Kanchwala; Roman Genov, University of Toronto, with Jacob T. Robinson, Rice University",
+      "source": {
+        "name": "IEEE Journal of Solid-State Circuits",
+        "type": "Journal paper",
+        "url": "https://doi.org/10.1109/JSSC.2026.3758226"
+      },
+      "tags": ["intracortical", "noise-shaping sar adc", "split inference", "body-coupled communication", "65 nm"]
+    }
+  ]
+}
