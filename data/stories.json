@@ -1,6 +1,173 @@
 {
-  "updated": "2026-12-21",
+  "updated": "2026-12-25",
   "stories": [
+    {
+      "id": "2026-12-25-calibrated-endpoint-corrected-hilbert-transform",
+      "date": "2026-12-25",
+      "section": "papers",
+      "lead": true,
+      "title": "One precomputed complex multiply removes the phase bias of a common real-time estimator",
+      "blurb": "An analysis of the endpoint-corrected Hilbert transform splits its phase error into a fixed bias that can be calibrated away and a leakage ripple that cannot.",
+      "summary": [
+        "Phase-locked stimulators need the phase of an oscillation at the newest sample, which is where a windowed Hilbert transform is least accurate. The endpoint-corrected version, ecHT, applies a narrow band-pass filter to the spectrum to tame that edge. The authors derive what the filter does to the last sample: it multiplies the wanted tone by a constant complex gain, and it lets through a small mirror-image term that changes from cycle to cycle.",
+        "The constant gain can be computed in advance from window length, filter settings and centre frequency, so the correction is a single complex multiplication. In a simulated tone sweep, mean phase error fell from 8.53 to 0.40 degrees and the maximum from 11.69 to 1.23 degrees. On EEG from 20 people and on essential-tremor recordings the mean bias also shrank, while the spread of individual estimates stayed about the same.",
+        "The analysis also exposes a design trade-off. A narrower filter leaks less and rejects more noise, but it has more group delay, so the estimate suffers more when the rhythm drifts from the assumed frequency. Re-estimating the tremor frequency every 4 s removed most of the bias left after calibration."
+      ],
+      "why": "It separates the part of a phase detector's error that a stored constant can fix from the part that only the window and filter design can reduce.",
+      "caveats": "No stimulation was delivered; the tests are simulations and offline analysis of existing recordings. The reference phase is itself an estimate, and bursts or artefacts break the stationarity assumption.",
+      "people": "Eike Osmers; Dorothea Kolossa, Technische Universität Berlin",
+      "source": {
+        "name": "Journal of Neural Engineering",
+        "type": "Journal paper",
+        "url": "https://doi.org/10.1088/1741-2552/aecafc",
+        "published": "2026-12-18"
+      },
+      "tags": [
+        "phase estimation",
+        "hilbert transform",
+        "phase-locked stimulation",
+        "calibration",
+        "eeg"
+      ]
+    },
+    {
+      "id": "2026-12-25-neuromorphic-twin-somatosensory-cortex",
+      "date": "2026-12-25",
+      "section": "papers",
+      "title": "265 silicon neurons reproduce how the response to cortical stimulation fades",
+      "blurb": "A mixed-signal neuromorphic chip emulates a small patch of touch cortex in real time and shows frequency-dependent adaptation to microstimulation without any learning.",
+      "summary": [
+        "The authors built a model of layer IV of the somatosensory cortex on DYNAP-SE2, a processor whose neurons and synapses are analog circuits. It uses 200 excitatory neurons and two inhibitory groups: 40 fast cells that hold the network steady and 25 slow cells whose inhibition builds up under sustained input. Connections and parameters stay fixed, so any adaptation comes from the circuit dynamics.",
+        "Under 15 s of continuous input, the network kept above 85 % of peak firing at 40 Hz, adapted after a mean of 6.10 s at 100 Hz, and after 1.71 s at 300 Hz. Delivering the input in bursts delayed adaptation. The authors compare these trends with published reports of sensations fading in people who received intracortical microstimulation, and compare resting activity with recordings from two implanted participants.",
+        "Results are averaged over 10 on-chip trials. Nominally identical circuits on the chip differ by roughly 20 % in their effective parameters because of device mismatch, and the network behaviour survived that spread."
+      ],
+      "why": "It shows subthreshold analog neurons used as a real-time test load for stimulation protocols, with mismatch treated as an operating condition.",
+      "caveats": "The system runs open loop and the match to human data is retrospective and qualitative. The adaptation threshold was set separately for continuous and burst input (0.60 and 0.68), and parameters came largely from rodent studies.",
+      "people": "Tianshu Shen; Elisa Donati, University of Zurich and ETH Zurich",
+      "source": {
+        "name": "Cyborg and Bionic Systems",
+        "type": "Journal paper",
+        "url": "https://doi.org/10.34133/cbsystems.0767",
+        "published": "2026-12-18"
+      },
+      "tags": [
+        "neuromorphic",
+        "mixed-signal",
+        "microstimulation",
+        "somatosensory cortex",
+        "device mismatch"
+      ]
+    },
+    {
+      "id": "2026-12-25-parametric-amplifier-noise-shaping-sar",
+      "date": "2026-12-25",
+      "section": "foundations",
+      "title": "A 37.6x gain stage made from a changing capacitance, inside a 15.2 uW ADC",
+      "blurb": "A third-order noise-shaping SAR ADC in 180 nm gets most of its residue gain passively, by switching a transistor's input capacitance from large to small.",
+      "summary": [
+        "A noise-shaping SAR converter keeps the small voltage left over after each conversion, the residue, and feeds it back so that quantization noise moves out of the signal band. The residue must be amplified first, and that amplifier often sets the noise and power. This design replaces most of it with a parametric amplifier: hold a charge on a capacitance, then make the capacitance smaller, and the voltage rises because the charge has nowhere to go.",
+        "Here the capacitance is that between source and input of a MOS device, controlled from its gate and used in a complementary arrangement. A single passive stage reaches a gain of 37.6. The authors state that this step adds no flicker-noise term of its own and contributes mainly sampling (kT/C) noise. A source follower that is switched on only when needed then drives the next stage.",
+        "The 180 nm prototype measures 93 dB SNDR and 104.1 dB peak SFDR over a 10 kHz bandwidth at 15.2 uW, a Schreier figure of merit of 181.2 dB."
+      ],
+      "why": "Gain from charge conservation is a building block worth knowing, and a 10 kHz bandwidth is in the range used for recording spikes.",
+      "caveats": "Summarized from the abstract and publisher record; the full text was not read. Yield, temperature behaviour and chip area were not checked, and the abstract names no target application.",
+      "people": "Lei Qian; Yan Liu, Shanghai Jiao Tong University",
+      "source": {
+        "name": "IEEE Transactions on Circuits and Systems I",
+        "type": "Journal paper",
+        "url": "https://doi.org/10.1109/TCSI.2026.3760138",
+        "published": "2026-12-14"
+      },
+      "tags": [
+        "noise-shaping sar adc",
+        "parametric amplifier",
+        "residue amplifier",
+        "kt/c noise",
+        "180 nm"
+      ]
+    },
+    {
+      "id": "2026-12-25-cefaly-connected-bluetooth-pin-advisory",
+      "date": "2026-12-25",
+      "section": "industry",
+      "title": "US agency flags fixed Bluetooth PIN in CEFALY nerve stimulator; maker offers replacements",
+      "blurb": "A CISA advisory says the CEFALY Connected device uses a pairing PIN that never changes, which could let someone nearby interfere with its app link.",
+      "summary": [
+        "The US Cybersecurity and Infrastructure Security Agency published an advisory on CEFALY Connected, a wearable stimulator of the trigeminal nerve that pairs with a phone app. Each unit has its own 6-digit Bluetooth pairing PIN, but that PIN stays the same from one pairing session to the next. The agency files this under hard-coded credentials, as CVE-2026-3414.",
+        "According to the advisory, an attacker within radio range could take over the active connection or pose as a legitimate device. It scores 8.1 out of 10 on CVSS 3.1, rated high, with the impact on integrity and availability and none on confidentiality. All versions are listed as affected.",
+        "The listed remedy is hardware replacement. The company began a field action and emailed customers who bought directly on November 2, 2026, asking them to request a new device. CISA says it has received no reports of public exploitation."
+      ],
+      "why": "The wireless link of a stimulator is part of its safety case, and a pairing scheme fixed at manufacture may have to be corrected by replacing hardware.",
+      "caveats": "The advisory does not describe a demonstrated change to stimulation or any injury. This is an external device, so the finding does not carry over directly to implants.",
+      "people": "CISA; CEFALY; reported by A.C. Buglione",
+      "source": {
+        "name": "CISA advisory ICSA-26-342-01",
+        "type": "Government advisory",
+        "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-342-01",
+        "published": "2026-12-08"
+      },
+      "tags": [
+        "security",
+        "bluetooth",
+        "trigeminal nerve stimulation",
+        "field action",
+        "wearable"
+      ]
+    },
+    {
+      "id": "2026-12-25-nsf-neuromorphic-network-to-netlist",
+      "date": "2026-12-25",
+      "section": "projects",
+      "title": "NSF funds open tools that turn spiking networks into mixed-signal chip layouts",
+      "blurb": "A $530,870 award to Brown University will build an open-source flow from recurrent spiking network models to tuned mixed-signal layouts.",
+      "summary": [
+        "The project targets a slow, manual step in neuromorphic design: turning a network that works in software into transistors that keep the same dynamics. The plan starts with parameterized generators for neuron and synapse circuits. A learning-based search then adjusts layout and circuit controls using simulations of the extracted layout, scored on dynamic behaviour as well as the usual circuit figures.",
+        "A second part defines software models that know the hardware limits, with a versioned list of feasible ranges, quantization and variability for each parameter. A third part builds an evaluation setup, based on hardware emulation, that ties task performance to power and area.",
+        "The minimum goal is one small recurrent block whose layout is generated automatically and then tuned after layout toward a target behaviour. The award was made on December 18, 2026, and runs from January 1, 2027 to December 31, 2029."
+      ],
+      "why": "Reusable generators for analog neuron and synapse blocks, tuned on extracted layouts, would address the schematic-to-layout gap that analog designers close by hand.",
+      "caveats": "This is a plan, with no results yet. A fabricated prototype is promised only if fabrication resources allow.",
+      "people": "Mehdi Saligane, Brown University",
+      "source": {
+        "name": "NSF Award 2616691",
+        "type": "Funded award",
+        "url": "https://www.nsf.gov/awardsearch/showAward?AWD_ID=2616691",
+        "published": "2026-12-18"
+      },
+      "tags": [
+        "neuromorphic",
+        "design automation",
+        "analog layout",
+        "open source",
+        "nsf"
+      ]
+    },
+    {
+      "id": "2026-12-25-neural-interfaces-2027-abstracts",
+      "date": "2026-12-25",
+      "section": "events",
+      "title": "Neural Interfaces 2027: 400-word abstracts due February 17, 2027",
+      "blurb": "The meeting runs May 20-22, 2027 in Arlington, Virginia, with topics that include closed-loop stimulation, electrodes and wireless systems.",
+      "summary": [
+        "The North American Neuromodulation Society is taking abstracts for Neural Interfaces 2027 until Wednesday, February 17, 2027, at 1:00 PM Central Time. The meeting is in Arlington, Virginia, on May 20-22, 2027.",
+        "An abstract has four parts (introduction, methods, results and conclusion) and a limit of 400 words. Figures may be attached, and four keywords are required. Review is blind and weighs scientific merit, originality, relevance and quality. Accepted work is given either as a talk of 7 to 10 minutes or as a printed poster.",
+        "The topic list covers brain-computer interfaces, closed-loop stimulation, deep brain stimulation, electrodes, neural signal processing and wireless systems, and authors can enter a topic of their own. Work already published as an abstract or article is not eligible, but a manuscript on a preprint server is."
+      ],
+      "why": "The format suits a chip or system result that is measured but not yet a full paper, in front of clinicians and device companies as well as engineers.",
+      "caveats": "The guidelines ask for a results section, so a design without data is a weak fit. Registration fees and student support were not found in the pages read.",
+      "people": "North American Neuromodulation Society",
+      "source": {
+        "name": "Neural Interfaces 2027",
+        "type": "Call for papers",
+        "url": "https://www.nans.org/neural-interfaces/"
+      },
+      "tags": [
+        "conference",
+        "call for abstracts",
+        "neural interfaces",
+        "neuromodulation"
+      ]
+    },
     {
       "id": "2026-12-21-gain-crossover-meets-phase-crossover",
       "date": "2026-12-21",
@@ -32,7 +199,6 @@
       "id": "2026-12-21-split-inference-intracortical-ic",
       "date": "2026-12-21",
       "section": "papers",
-      "lead": true,
       "title": "Brain implant chip runs the first network layer itself and sends the rest to a wearable",
       "blurb": "A 65 nm intracortical interface IC splits neural-network inference between a millimetre-scale, battery-free implant and a wearable FPGA, so only sparse intermediate results cross the skin.",
       "summary": [
